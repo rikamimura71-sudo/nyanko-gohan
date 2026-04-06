@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>にゃんこごはんチェック | トリオレ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Kosugi Maru','Noto Sans JP',sans-serif;min-height:100vh;background:linear-gradient(170deg,#2d1b4e 0%,#1a1033 40%,#0d0a1a 100%);color:#e8e0d4;overflow-x:hidden}
+.stars{position:fixed;inset:0;opacity:.15;pointer-events:none;background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#fff,transparent),radial-gradient(1px 1px at 80% 50%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#ffd,transparent),radial-gradient(1px 1px at 70% 90%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 10%,#ffd,transparent),radial-gradient(1px 1px at 50% 50%,#fff,transparent)}
+#app{position:relative;max-width:480px;margin:0 auto}
+.cat-big{font-size:clamp(2rem,8vw,3rem);margin-bottom:1rem;animation:float 3s ease-in-out infinite;text-align:center}
+.title{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:400;background:linear-gradient(135deg,#f8d878,#ffa07a,#f8d878);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.4;margin-bottom:1rem;text-align:center}
+.desc{font-size:.85rem;line-height:1.9;color:#b8aec4;text-align:center}
+.start-btn{display:block;margin:2rem auto 0;padding:.9rem 2.5rem;background:linear-gradient(135deg,#f8d878,#ffa07a);border:none;border-radius:2rem;font-size:1rem;font-weight:700;color:#2d1b4e;cursor:pointer;font-family:'Kosugi Maru',sans-serif;box-shadow:0 4px 20px rgba(248,216,120,.3);transition:transform .2s}
+.start-btn:active{transform:scale(.95)}
+.credit{margin-top:2.5rem;font-size:.65rem;color:#6b5e7a;letter-spacing:.1em;text-align:center}
+.header{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.5rem .5rem}
+.lives{font-size:1.1rem;letter-spacing:2px}
+.score-display{font-size:1rem;color:#f8d878;font-weight:700}
+.progress{font-size:.75rem;color:#8a7e92}
+.cat-face{font-size:clamp(1.8rem,7vw,2.5rem);text-align:center;margin-bottom:1rem;transition:all .3s}
+.food-card{margin:0 1.5rem;padding:1.5rem;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.08);border-radius:16px;text-align:center;transition:border-color .3s}
+.food-card.correct{border-color:rgba(141,206,164,.4)}
+.food-card.wrong{border-color:rgba(238,136,136,.4)}
+.food-emoji{font-size:3rem;margin-bottom:.5rem}
+.food-name{font-size:1.1rem;color:#e8e0d4;font-weight:700}
+.feedback{margin:.8rem 1.5rem;padding:1rem;border-radius:12px;border:1px solid;text-align:center}
+.feedback.correct{background:rgba(141,206,164,.12);border-color:rgba(141,206,164,.25)}
+.feedback.wrong{background:rgba(238,136,136,.12);border-color:rgba(238,136,136,.25)}
+.feedback-label{font-size:.8rem;font-weight:700;margin-bottom:.3rem}
+.feedback.correct .feedback-label{color:#8dcea4}
+.feedback.wrong .feedback-label{color:#e88}
+.feedback-msg{font-size:.75rem;color:#d4c8b8;line-height:1.6}
+.feedback-streak{font-size:.7rem;color:#f8d878;margin-top:.3rem}
+.buttons{display:flex;gap:1rem;padding:1.2rem 1.5rem;margin-top:.5rem}
+.btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1rem;border-radius:14px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'Kosugi Maru',sans-serif;transition:all .2s}
+.btn-eat{background:rgba(141,206,164,.15);border:2px solid rgba(141,206,164,.3);color:#8dcea4}
+.btn-skip{background:rgba(238,136,136,.12);border:2px solid rgba(238,136,136,.25);color:#e88}
+.btn:active{transform:scale(.95)}
+.streak-indicator{text-align:center;font-size:.7rem;color:#f8d878;margin-bottom:.5rem;animation:pulse 1s infinite}
+.score-board{margin:1.5rem auto;padding:1.2rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;max-width:300px}
+.score-line{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;font-size:.85rem;color:#c4b8d4;border-bottom:1px solid rgba(255,255,255,.05)}
+.triore-card{margin:2rem 1.5rem;padding:1.2rem;background:rgba(248,216,120,.06);border:1px solid rgba(248,216,120,.15);border-radius:14px;text-align:center;text-decoration:none;display:block;transition:background .2s}
+.triore-card:hover{background:rgba(248,216,120,.1)}
+.shake{animation:shake .1s linear 4}
+.content{padding:0 0 3rem}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app"></div>
+<script>
+const FOODS=[
+{name:"ゆでた鶏むね肉",emoji:"🍗",safe:true,info:"高タンパク低脂肪で猫の大好物！"},
+{name:"焼いた鮭",emoji:"🐟",safe:true,info:"オメガ3脂肪酸が豊富。骨を取ってあげてね。"},
+{name:"かぼちゃ",emoji:"🎃",safe:true,info:"食物繊維たっぷり。加熱してからあげよう。"},
+{name:"白米",emoji:"🍚",safe:true,info:"少量ならOK。エネルギー補給に。"},
+{name:"ゆで卵",emoji:"🥚",safe:true,info:"良質なタンパク源。生卵はNGだよ！"},
+{name:"すいか",emoji:"🍉",safe:true,info:"水分補給にぴったり。種は取ってね。"},
+{name:"ゆでたブロッコリー",emoji:"🥦",safe:true,info:"ビタミン豊富！小さく切ってあげよう。"},
+{name:"まぐろ（加熱）",emoji:"🐟",safe:true,info:"猫の定番！でもあげすぎは注意。"},
+{name:"りんご（種なし）",emoji:"🍎",safe:true,info:"種と芯を除けばOK。甘くて喜ぶ子も。"},
+{name:"にんじん（加熱）",emoji:"🥕",safe:true,info:"βカロテン豊富。柔らかくしてあげて。"},
+{name:"たまねぎ",emoji:"🧅",safe:false,info:"赤血球を破壊して貧血に。少量でも危険！"},
+{name:"チョコレート",emoji:"🍫",safe:false,info:"テオブロミンが心臓と神経に毒。絶対NG！"},
+{name:"ぶどう",emoji:"🍇",safe:false,info:"急性腎不全の原因に。レーズンも危険！"},
+{name:"にんにく",emoji:"🧄",safe:false,info:"たまねぎ同様、赤血球を破壊。加熱してもダメ。"},
+{name:"アボカド",emoji:"🥑",safe:false,info:"ペルシンという成分が猫には有毒。"},
+{name:"生の豚肉",emoji:"🥩",safe:false,info:"トキソプラズマや寄生虫のリスクあり。"},
+{name:"コーヒー",emoji:"☕",safe:false,info:"カフェインが心臓に負担。紅茶もNG。"},
+{name:"ネギ",emoji:"🌿",safe:false,info:"たまねぎの仲間。味噌汁のネギも注意！"},
+{name:"アルコール",emoji:"🍺",safe:false,info:"少量でも昏睡状態に。命に関わる！"},
+{name:"キシリトールガム",emoji:"🍬",safe:false,info:"低血糖と肝障害を引き起こす。"},
+{name:"生のイカ",emoji:"🦑",safe:false,info:"チアミナーゼがビタミンB1を破壊。腰が抜ける。"},
+{name:"ユリの花",emoji:"🌸",safe:false,info:"花粉を舐めただけでも腎不全に。最も危険！"}
+];
+const FACES={normal:"(=^・ω・^=)",happy:"(=^▽^=)ノ",sick:"(=×_×=)",thinking:"(=^・_・^=)?",dead:"(=T_T=)",celebrate:"\\(=^▽^=)/"};
+const SCENE_COMMENTS={solo:"一人飲みなら、自分のペースでじっくり味わえるのが最大の贅沢。"};
+
+let state={screen:"title",foods:[],idx:0,lives:3,score:0,streak:0,bestStreak:0,feedback:null,face:"normal"};
+let feedbackTimer=null;
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function hearts(l){return "❤️".repeat(l)+"🖤".repeat(3-l)}
+
+function startGame(){
+  clearTimeout(feedbackTimer);
+  state={screen:"play",foods:shuffle(FOODS).slice(0,10),idx:0,lives:3,score:0,streak:0,bestStreak:0,feedback:null,face:"normal"};
+  render();
+}
+
+function choose(eat){
+  if(state.feedback)return;
+  const food=state.foods[state.idx];
+  const correct=(food.safe&&eat)||(!food.safe&&!eat);
+  if(correct){
+    const ns=state.streak+1;
+    const bonus=ns>=3?20:0;
+    state.score+=10+bonus;
+    state.streak=ns;
+    state.bestStreak=Math.max(state.bestStreak,ns);
+    state.face=eat?"happy":"thinking";
+    state.feedback={correct:true,msg:eat?`おいしいにゃ〜！${food.info}`:`えらい！${food.info}`,streak:ns>=3?`🔥 ${ns}連続正解！ボーナス+20`:null};
+  }else{
+    state.lives--;
+    state.streak=0;
+    state.face=eat?"sick":"normal";
+    state.feedback={correct:false,msg:eat?`うにゃ…🤢 ${food.info}`:`食べてよかったのに…！${food.info}`};
+    if(state.lives<=0){
+      render();
+      feedbackTimer=setTimeout(()=>{state.face="dead";state.screen="gameover";render()},1800);
+      return;
+    }
+  }
+  render();
+  feedbackTimer=setTimeout(()=>{
+    state.feedback=null;
+    state.face="normal";
+    if(state.idx+1>=state.foods.length){state.face="celebrate";state.screen="clear"}
+    else state.idx++;
+    render();
+  },2000);
+}
+
+function render(){
+  const app=document.getElementById("app");
+  if(state.screen==="title"){
+    app.innerHTML=`
+      <div style="text-align:center;padding:3rem 1.5rem">
+        <div class="cat-big">(=^・ω・^=)</div>
+        <h1 class="title">にゃんこ<br>ごはんチェック</h1>
+        <p class="desc">つぎつぎ出てくる食べものを<br>「たべる」か「たべない」か判定！<br>猫が食べちゃダメなものを<br>食べさせたらライフが減るよ</p>
+        <button class="start-btn" onclick="startGame()">🐾 はじめる</button>
+        <div class="credit">presented by トリオレ</div>
+      </div>`;
+  }else if(state.screen==="gameover"||state.screen==="clear"){
+    const go=state.screen==="gameover";
+    app.innerHTML=`
+      <div style="text-align:center;padding:2.5rem 1.5rem">
+        <div class="cat-big">${go?FACES.dead:FACES.celebrate}</div>
+        <h2 class="title" style="font-size:1.5rem;${go?"-webkit-text-fill-color:#e88;color:#e88":"-webkit-text-fill-color:#8dcea4;color:#8dcea4"}">${go?"ゲームオーバー…":"クリア！おめでとう！"}</h2>
+        <div class="score-board">
+          <div class="score-line"><span>スコア</span><span style="font-size:1.5rem;color:#f8d878">${state.score}</span></div>
+          <div class="score-line"><span>最高連続正解</span><span>${state.bestStreak}回</span></div>
+          <div class="score-line"><span>残りライフ</span><span>${hearts(state.lives)}</span></div>
+        </div>
+        <button class="start-btn" onclick="startGame()">🐾 もう一回</button>
+        <a href="https://shop.recolter.life/?pid=184079264" target="_blank" rel="noopener" class="triore-card">
+          <div style="font-size:.7rem;color:#c4b8a8;margin-bottom:.4rem">🐱 猫好きのあなたへ、猫パッケージの焼き菓子</div>
+          <div style="font-size:.85rem;color:#e8d5b7">グルテンフリー焼き菓子 トリオレ</div>
+          <div style="font-size:.65rem;color:#8a7e72;margin-top:.3rem">日常のひとときを、もっと特別に。</div>
+          <div style="font-size:.65rem;color:#f8d878;margin-top:.5rem">→ 商品を見る</div>
+        </a>
+      </div>`;
+  }else{
+    const food=state.foods[state.idx];
+    const fb=state.feedback;
+    let cardClass="food-card";
+    if(fb)cardClass+=fb.correct?" correct":" wrong";
+    let streakHtml=state.streak>=2?`<div class="streak-indicator">🔥 ${state.streak}連続正解中！</div>`:"";
+    let fbHtml="";
+    if(fb){
+      fbHtml=`<div class="feedback ${fb.correct?"correct":"wrong"}">
+        <div class="feedback-label">${fb.correct?"⭕ 正解！":"❌ 不正解…"}</div>
+        <div class="feedback-msg">${fb.msg}</div>
+        ${fb.streak?`<div class="feedback-streak">${fb.streak}</div>`:""}
+      </div>`;
+    }
+    let btnHtml="";
+    if(!fb){
+      btnHtml=`<div class="buttons">
+        <button class="btn btn-eat" onclick="choose(true)"><span style="font-size:1.3rem">😋</span><span>たべる</span></button>
+        <button class="btn btn-skip" onclick="choose(false)"><span style="font-size:1.3rem">🙅</span><span>たべない</span></button>
+      </div>`;
+    }
+    app.innerHTML=`
+      <div class="header">
+        <div class="lives">${hearts(state.lives)}</div>
+        <div class="score-display">${state.score}pt</div>
+        <div class="progress">${state.idx+1} / ${state.foods.length}</div>
+      </div>
+      ${streakHtml}
+      <div class="cat-face${state.face==='sick'?' shake':''}">${FACES[state.face]}</div>
+      <div class="${cardClass}">
+        <div class="food-emoji">${food.emoji}</div>
+        <div class="food-name">${food.name}</div>
+      </div>
+      ${fbHtml}
+      ${btnHtml}`;
+  }
+}
+render();
+</script>
+</body>
+</html>
